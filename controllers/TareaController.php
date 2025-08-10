@@ -54,7 +54,8 @@ class TareaController {
             $respuesta = [
                 'id' => $resultado['id'],
                 'tipo' => 'exito',
-                'mensaje' => 'Tarea creada correctamente'
+                'mensaje' => 'Tarea creada correctamente',
+                'proyectoId' => $proyecto->id,
             ];
             echo json_encode($respuesta);
         }
@@ -64,15 +65,71 @@ class TareaController {
         session_start();
         isAuth();
         if($_SERVER['REQUEST_METHOD'] === 'POST'){
-            // ...existing code...
+            
+            $proyectoId = $_POST['proyectoId'];
+
+            $proyecto = Proyecto::where('url', $proyectoId);
+
+            if(!$proyecto || $proyecto->propietarioId !== $_SESSION['id']){
+                $respuesta = [
+                    'tipo' => 'error',
+                    'mensaje' => 'Hubo un error al actualizar el estado de la tarea'
+                ];
+                echo json_encode($respuesta);
+                return;
+            }
+
+            $tarea = new Tarea($_POST);
+            $tarea->proyectoId = $proyecto->id;
+            $resultado = $tarea->guardar();
+            if($resultado){
+                $respuesta = [
+                    'tipo' => 'exito',
+                    'id' => $tarea->id,
+                    'proyectoId' => $proyecto->id,
+                    'mensaje' => 'Tarea actualizada correctamente',
+                ];
+                echo json_encode($respuesta);
+            }
+
         }
     }
 
     public static function eliminar(){
         session_start();
         isAuth();
+
         if($_SERVER['REQUEST_METHOD'] === 'POST'){
-            // ...existing code...
+
+            $proyectoId = $_POST['proyectoId'];
+
+            $proyecto = Proyecto::where('url', $proyectoId);
+
+            if(!$proyecto || $proyecto->propietarioId !== $_SESSION['id']){
+                $respuesta = [
+                    'tipo' => 'error',
+                    'mensaje' => 'Hubo un error al actualizar el estado de la tarea'
+                ];
+                echo json_encode($respuesta);
+                return;
+            }
+
+            $tarea = new Tarea($_POST);
+            $resultado = $tarea->eliminar();
+            if($resultado){
+                $respuesta = [
+                    'tipo' => 'exito',
+                    'mensaje' => 'Tarea eliminada correctamente',
+                ];
+                echo json_encode($respuesta);
+            } else {
+                $respuesta = [
+                    'tipo' => 'error',
+                    'mensaje' => 'Hubo un error al eliminar la tarea'
+                ];
+                echo json_encode($respuesta);
+            }
+
         }
     }
 

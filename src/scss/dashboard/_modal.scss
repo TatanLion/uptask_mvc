@@ -54,9 +54,6 @@
                 @include m.boton(v.$naranja, v.$blanco);
             }
 
-            &.pointer-none{
-                pointer-events: none;
-            }
         }
 
         

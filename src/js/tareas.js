@@ -9,16 +9,18 @@
   nuevaTareaBtn.addEventListener("click", () => mostrarFormulario(false));
 
   // NOTE Filtros Busqueda Tareas
-  const filtroTareas = document.querySelectorAll("#filtros input[type='radio']");
+  const filtroTareas = document.querySelectorAll(
+    "#filtros input[type='radio']"
+  );
   filtroTareas.forEach((filtro) => {
     filtro.addEventListener("input", filtrarTareas);
   });
 
   function filtrarTareas(e) {
     const filtro = e.target.value;
-    if(filtro !== '') {
+    if (filtro !== "") {
       tareasFiltradas = tareas.filter((tarea) => tarea.estado === filtro);
-    }else {
+    } else {
       tareasFiltradas = tareas;
     }
     mostrarTareas();
@@ -58,7 +60,7 @@
       0: "Pendiente",
       1: "Completada",
     };
-    
+
     arrayTareas.forEach((tarea) => {
       const contenedorTarea = document.createElement("li");
       contenedorTarea.dataset.tareaId = tarea.id;
@@ -67,7 +69,7 @@
       const nombreTarea = document.createElement("p");
       nombreTarea.textContent = tarea.nombre;
       nombreTarea.ondblclick = function () {
-        mostrarFormulario(true, {...tarea});
+        mostrarFormulario(true, { ...tarea });
       };
 
       const opcionesDiv = document.createElement("div");
@@ -99,8 +101,9 @@
   }
 
   function inhabilitarFiltros() {
-    let pendientes = 0, completadas = 0;
-    tareas.forEach(tarea => {
+    let pendientes = 0,
+      completadas = 0;
+    tareas.forEach((tarea) => {
       if (tarea.estado === "0") pendientes++;
       else if (tarea.estado === "1") completadas++;
     });
@@ -175,11 +178,11 @@
           );
           return;
         }
-        if(editar){
+        if (editar) {
           // Esta tarea venia desde que se hizo doble click, es neceasrio actualizarla con el nuevo valor
           tarea.nombre = nombreTarea;
-          actualizarTarea(tarea)
-        }else{
+          actualizarTarea(tarea);
+        } else {
           agregarTarea(nombreTarea);
         }
       }
@@ -299,19 +302,17 @@
         //   response.tipo,
         //   ".contenedor-nueva-tarea"
         // );
-        Swal.fire(
-          'Tarea Actualizada',
-          response.mensaje,
-          'success',
-        );
+        Swal.fire("Tarea Actualizada", response.mensaje, "success");
 
         // Al editar una tarea el modal existe, pero al cambiar el estado no
         // por lo que es necesario verificar si existe antes de eliminarlo
         const modal = document.querySelector(".modal");
         if (modal) modal.remove();
-        
-        tareas = tareas.map((tareaMemoria) => tareaMemoria.id === id ? { ...tareaMemoria, ...tarea } : tareaMemoria);
-        
+
+        tareas = tareas.map((tareaMemoria) =>
+          tareaMemoria.id === id ? { ...tareaMemoria, ...tarea } : tareaMemoria
+        );
+
         mostrarTareas();
       }
     } catch (error) {

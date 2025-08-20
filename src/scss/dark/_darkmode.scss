@@ -1,0 +1,134 @@
+@use 'base/mixins' as m;
+@use 'base/variables' as v;
+
+@media(prefers-color-scheme: dark) {
+    $grisOscuro: #2C2C3B;
+
+    body {
+        background-color: $grisOscuro;
+    }
+
+    .tagline,
+    .formulario label,
+    .login .acciones a,
+    .crear .acciones a,
+    .olvide .acciones a,
+    .nombre-pagina {
+        color: v.$blanco;
+    }
+
+    .descripcion-pagina,
+    .formulario .campo input {
+        color: v.$grisClaro;
+    }
+
+    .formulario .campo input,
+    .dashboard .formulario input:not([type=submit]) {
+        background-color: lighten($grisOscuro, 15%);
+
+        &::placeholder {
+            color: darken(v.$grisClaro, 30%);
+        }
+    }
+
+    .alerta.error {
+        background-color: v.$blanco;
+    }
+
+    .sidebar {
+
+        @include m.tablet {
+            background-color: darken($grisOscuro, 7%);
+        }
+
+        .sidebar-nav a {
+
+            &.activo,
+            &:hover {
+                background-color: darken(v.$naranja, 5%);
+            }
+        }
+    }
+
+    .barra-mobile,
+    .barra {
+        background-color: darken($grisOscuro, 7%);
+    }
+
+    .barra {
+        border-left: solid .1rem darken($grisOscuro, 10%);
+
+        p {
+            color: v.$naranja;
+
+            span {
+                color: v.$grisClaro;
+            }
+        }
+        .cerrar-sesion {
+            @include m.boton(v.$naranja, v.$blanco);
+            font-size: 1.3rem;
+            padding: 1rem;
+        }
+    }
+
+
+    .filtros {
+        background-color: lighten($grisOscuro, 10%);
+
+        .filtros-inputs h2,
+        .filtros-inputs label {
+            color: v.$blanco;
+        }
+
+        .filtros-inputs input[type="radio"] {
+            accent-color: v.$naranja;
+        }
+    }
+
+    .dashboard {
+        background-color: $grisOscuro;
+
+        .enlace {
+            color: v.$blanco;
+
+            &:hover {
+                color: darken(v.$blanco, 20%);
+            }
+        }
+    }
+
+    .listado-proyectos .proyecto {
+        background-color: lighten($grisOscuro, 20%);
+
+        &:hover {
+            background-color: lighten($grisOscuro, 15%);
+        }
+    }
+
+    .listado-tareas .tarea {
+        background-color: lighten($grisOscuro, 10%);
+        border: none;
+
+        p {
+            color: v.$grisClaro;
+        }
+    }
+
+    .formulario.nueva-tarea {
+        background-color: $grisOscuro;
+
+        input[type="text"] {
+            border:  none;
+
+            &::placeholder {
+                color: darken(v.$grisClaro, 30%);
+            }
+        }
+
+        legend {
+            color: v.$grisClaro;
+        }
+    }
+
+}

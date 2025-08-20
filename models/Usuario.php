@@ -23,6 +23,10 @@ class Usuario extends ActiveRecord {
         $this->password2 = $args['password2'] ?? '';
         $this->token = $args['token'] ?? '';
         $this->confirmado = $args['confirmado'] ?? 0;
+
+        // Props cambiar contraseña
+        $this->password_actual = $args['password_actual'] ?? '';
+        $this->password_nuevo = $args['password_nuevo'] ?? '';
     }
 
     public function validarNuevaCuenta(){
@@ -84,6 +88,29 @@ class Usuario extends ActiveRecord {
         }
         if(!$this->password){
             self::$alertas['error'][] = 'La contraseña es obligatoria';
+        }
+        return self::$alertas;
+    }
+
+    public function validarPerfil(){
+        if(!$this->nombre){
+            self::$alertas['error'][] = 'El nombre es obligatorio';
+        }
+        if(!$this->email){
+            self::$alertas['error'][] = 'El email es obligatorio';
+        }
+        return self::$alertas;
+    }
+
+    public function validarNuevoPassword(){
+        if(!$this->password_actual){
+            self::$alertas['error'][] = 'La contraseña actual es obligatoria';
+        }
+        if(!$this->password_nuevo){
+            self::$alertas['error'][] = 'La nueva contraseña es obligatoria';
+        }
+        if(strlen($this->password_nuevo) < 8){
+            self::$alertas['error'][] = 'La nueva contraseña debe contener al menos 8 caracteres';
         }
         return self::$alertas;
     }

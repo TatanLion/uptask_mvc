@@ -3,6 +3,7 @@
 namespace Controllers;
 
 use Model\Proyecto;
+use Model\Usuario;
 use MVC\Router;
 
 class DashboardController
@@ -87,8 +88,96 @@ class DashboardController
 
         $alertas = [];
 
+        $usuario = Usuario::find($_SESSION['id']);
+        if(!$usuario) {
+            header('Location: /dashboard');
+            exit;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            // Sincronizar los datos del usuario
+            $usuario->sincronizar($_POST);
+            // Validar los datos
+            $alertas = $usuario->validarPerfil();
+
+            if (empty($alertas)) {
+
+                // Verificar que el email no exista
+                $existeUsuario = Usuario::where('email', $usuario->email);
+                if ($existeUsuario && $existeUsuario->id !== $usuario->id) {
+                    // Mensaje de error
+                    Usuario::setAlerta('error', 'El email ingresado ya pertenece a otro usuario');
+                    $alertas = $usuario->getAlertas();
+                } else {
+                    // Guardar los cambios
+                    $usuario->guardar();
+                    
+                    Usuario::setAlerta('exito', 'Datos Guardados Correctamente');
+                    $alertas = $usuario->getAlertas();
+                    // Asignar a la sesión el nuevo nombre
+                    $_SESSION['nombre'] = $usuario->nombre;
+                }
+            }
+        }
+
         $router->render('dashboard/perfil', [
             'title' => 'Perfil',
+            'alertas' => $alertas,
+            'usuario' => $usuario
         ]);
     }
+
+
+    public static function cambiar_password(Router $router)
+    {
+
+        session_start();
+        isAuth();
+
+        $alertas = [];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $usuario = Usuario::find($_SESSION['id']);
+            
+            if (!$usuario) {
+                header('Location: /dashboard');
+                exit;
+            }
+
+            // Sincronizar los datos del usuario
+            $usuario->sincronizar($_POST);
+
+            $alertas = $usuario->validarNuevoPassword();
+
+            if(empty($alertas)){
+                // Verificar que la contraseña actual sea correcta
+                if(!password_verify($usuario->password_actual, $usuario->password)){
+                    Usuario::setAlerta('error', 'La contraseña actual es incorrecta');
+                    $alertas = $usuario->getAlertas();
+                } else {
+                    // Quitar propiedades que no se guardan
+                    unset($usuario->password_actual);
+                    unset($usuario->password_nuevo);
+                    
+                    // Asignar la nueva contraseña
+                    $usuario->password = $usuario->password_nuevo;
+                    $usuario->hashPassword();
+
+                    // Guardar los cambios
+                    $resultado = $usuario->guardar();
+                    if($resultado) {
+                        Usuario::setAlerta('exito', 'Contraseña cambiada correctamente');
+                        $alertas = $usuario->getAlertas();
+                    }
+                }
+            }
+
+        }
+
+        $router->render('dashboard/cambiar_password', [
+            'title' => 'Cambiar Password',
+            'alertas' => $alertas
+        ]);
+    }
+    
 }

@@ -115,6 +115,10 @@
         }
     }
 
+    .listado-tareas .no-tareas {
+        color: v.$grisClaro;
+    }
+
     .formulario.nueva-tarea {
         background-color: $grisOscuro;
 

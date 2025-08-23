@@ -29,7 +29,7 @@
   async function obtenerTareas() {
     try {
       const proyectoId = obtenerUrlProyecto();
-      const url = `http://localhost:3000/api/tareas?id=${proyectoId}`;
+      const url = `${API_URL}/api/tareas?id=${proyectoId}`;
       const request = await fetch(url);
       const response = await request.json();
       // Variable global para almacenar las tareas
@@ -55,6 +55,13 @@
       contenedorTareas.appendChild(textoNoTareas);
       return;
     }
+    
+    // Instrucciones para cuando si hay tareas
+    const textoNoTareas = document.createElement("li");
+    textoNoTareas.textContent = "Haz doble clic sobre el nombre de la tarea para editarlo.";
+    textoNoTareas.classList.add("editar-tarea");
+    contenedorTareas.appendChild(textoNoTareas);
+    
 
     const estados = {
       0: "Pendiente",
@@ -216,7 +223,7 @@
     datos.append("proyectoId", obtenerUrlProyecto());
 
     try {
-      const url = "http://localhost:3000/api/tarea";
+      const url = `${API_URL}/api/tarea`;
       const request = await fetch(url, {
         method: "POST",
         body: datos,
@@ -290,7 +297,7 @@
     // const objetoDatos = Object.fromEntries(datos.entries());
 
     try {
-      const url = "http://localhost:3000/api/tarea/actualizar";
+      const url = `${API_URL}/api/tarea/actualizar`;
       const request = await fetch(url, {
         method: "POST",
         body: datos,
@@ -302,7 +309,14 @@
         //   response.tipo,
         //   ".contenedor-nueva-tarea"
         // );
-        Swal.fire("Tarea Actualizada", response.mensaje, "success");
+        Swal.fire({
+          title: "Tarea Actualizada",
+          text: response.mensaje,
+          icon: "success",
+          customClass: {
+            popup: "swal-font-lg",
+          },
+        });
 
         // Al editar una tarea el modal existe, pero al cambiar el estado no
         // por lo que es necesario verificar si existe antes de eliminarlo
@@ -328,6 +342,9 @@
       confirmButtonColor: "#3085d6",
       cancelButtonColor: "#d33",
       confirmButtonText: "Si",
+      customClass: {
+        popup: "swal-font-lg",
+      },
     }).then((result) => {
       if (result.isConfirmed) {
         eliminarTareaAPI(tarea);
@@ -343,7 +360,7 @@
     datos.append("proyectoId", obtenerUrlProyecto());
 
     try {
-      const url = "http://localhost:3000/api/tarea/eliminar";
+      const url = `${API_URL}/api/tarea/eliminar`;
       const request = await fetch(url, {
         method: "POST",
         body: datos,
@@ -360,6 +377,9 @@
           text: response.mensaje,
           icon: "success",
           confirmButtonText: "Aceptar",
+          customClass: {
+            popup: "swal-font-lg",
+          },
         });
         // Filtrar las tareas que no son la eliminada
         tareas = tareas.filter((tareaMemoria) => tareaMemoria.id !== id);

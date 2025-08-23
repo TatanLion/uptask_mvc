@@ -1,3 +1,5 @@
+const API_URL = "http://localhost:3000";
+
 const mobileMenuBtn = document.querySelector('#mobile-menu');
 const sidebar = document.querySelector('.sidebar');
 const cerrarMenuBtn = document.querySelector('#cerrar-menu');

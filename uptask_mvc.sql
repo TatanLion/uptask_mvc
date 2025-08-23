@@ -15,6 +15,8 @@ CREATE TABLE `usuarios` (
   `password` varchar(60) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `token` varchar(15) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `confirmado` tinyint(1) DEFAULT NULL,
+  `create_at` timestamp NOT NULL DEFAULT current_timestamp,
+  `modified_at` timestamp NULL DEFAULT current_timestamp ON UPDATE current_timestamp,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -24,6 +26,8 @@ CREATE TABLE `proyectos` (
     `proyecto` VARCHAR(60) NULL,
     `url` VARCHAR(32) NULL,
     `propietarioId` INT(11) NULL,
+    `create_at` timestamp NOT NULL DEFAULT current_timestamp,
+    `modified_at` timestamp NULL DEFAULT current_timestamp ON UPDATE current_timestamp,
     PRIMARY KEY (id),
     KEY `usuarios_idx` (`propietarioId`),
   	CONSTRAINT `usuarios` FOREIGN KEY (`propietarioId`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL ON UPDATE SET NULL
@@ -37,6 +41,8 @@ CREATE TABLE `tareas` (
     `nombre` VARCHAR(60) NULL,
     `estado` TINYINT(1) NULL,
     `proyectoId` INT(11) NULL,
+    `create_at` timestamp NOT NULL DEFAULT current_timestamp,
+    `modified_at` timestamp NULL DEFAULT current_timestamp ON UPDATE current_timestamp,
     PRIMARY KEY (id),
     KEY `proyectos_idx` (`proyectoId`),
   	CONSTRAINT `proyectos` FOREIGN KEY (`proyectoId`) REFERENCES `proyectos` (`id`) ON DELETE SET NULL ON UPDATE SET NULL

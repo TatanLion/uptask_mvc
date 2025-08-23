@@ -45,13 +45,19 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 1rem;
 
             .submit-nueva-tarea {
+                @include m.boton(v.$indigo, v.$blanco);
+            }
+
+            .submit-editar-proyecto {
                 @include m.boton(v.$indigo, v.$blanco);
             }
     
             .cerrar-modal {
                 @include m.boton(v.$naranja, v.$blanco);
+                border-radius: .5rem;
             }
 
         }

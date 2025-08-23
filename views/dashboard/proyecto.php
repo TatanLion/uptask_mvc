@@ -38,6 +38,8 @@
         </div>
     </div>
 
+    <!-- <p class="editar-tarea">Puedes editar el nombre de la tarea dando doble clic</p> -->
+
     <ul id="listado-tareas" class="listado-tareas">
         <!-- Contenido con JS -->
     </ul>

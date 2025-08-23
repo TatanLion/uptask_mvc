@@ -1,4 +1,5 @@
 @use 'variables' as v;
+@use 'mixins' as m;
 
 *, *:before, *:after {
     box-sizing: inherit;
@@ -27,4 +28,12 @@ a {
 }
 img {
     max-width: 100%;
+}
+
+.swal-font-lg{
+    font-size: 1.3rem;
+
+    @include m.tablet {
+        font-size: 1.5rem;
+    }
 }

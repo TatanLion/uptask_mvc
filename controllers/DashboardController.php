@@ -80,6 +80,70 @@ class DashboardController
         ]);
     }
 
+    public static function cambiar_nombre_proyecto()
+    {
+        session_start();
+        isAuth();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+            $proyectoId = $_POST['id'];
+            $proyecto = Proyecto::find($proyectoId);
+
+            if (!$proyecto || $proyecto->propietarioId !== ($_SESSION['id'] ?? null)) {
+                header('Location: /dashboard');
+                exit;
+            }
+
+            $proyecto->sincronizar($_POST);
+
+            $resultado = $proyecto->guardar();
+            if ($resultado) {
+                $respuesta = [
+                    'tipo' => 'exito',
+                    'mensaje' => 'Proyecto actualizado correctamente',
+                ];
+                echo json_encode($respuesta);
+            } else {
+                $respuesta = [
+                    'tipo' => 'error',
+                    'mensaje' => 'Hubo un error al editar el proyecto'
+                ];
+                echo json_encode($respuesta);
+            }
+        }
+    }
+
+    public static function eliminar_proyecto()
+    {
+        session_start();
+        isAuth();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+            $proyectoId = $_POST['id'];
+            $proyecto = Proyecto::find($proyectoId);
+
+            if (!$proyecto || $proyecto->propietarioId !== ($_SESSION['id'] ?? null)) {
+                header('Location: /dashboard');
+                exit;
+            }
+
+            $resultado = $proyecto->eliminar();
+            if ($resultado) {
+                $respuesta = [
+                    'tipo' => 'exito',
+                    'mensaje' => 'Proyecto eliminado correctamente',
+                ];
+                echo json_encode($respuesta);
+            } else {
+                $respuesta = [
+                    'tipo' => 'error',
+                    'mensaje' => 'Hubo un error al eliminar el proyecto'
+                ];
+                echo json_encode($respuesta);
+            }
+        }
+    }
+
     public static function perfil(Router $router)
     {
 
@@ -89,7 +153,7 @@ class DashboardController
         $alertas = [];
 
         $usuario = Usuario::find($_SESSION['id']);
-        if(!$usuario) {
+        if (!$usuario) {
             header('Location: /dashboard');
             exit;
         }
@@ -111,7 +175,7 @@ class DashboardController
                 } else {
                     // Guardar los cambios
                     $usuario->guardar();
-                    
+
                     Usuario::setAlerta('exito', 'Datos Guardados Correctamente');
                     $alertas = $usuario->getAlertas();
                     // Asignar a la sesión el nuevo nombre
@@ -138,7 +202,7 @@ class DashboardController
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $usuario = Usuario::find($_SESSION['id']);
-            
+
             if (!$usuario) {
                 header('Location: /dashboard');
                 exit;
@@ -149,29 +213,28 @@ class DashboardController
 
             $alertas = $usuario->validarNuevoPassword();
 
-            if(empty($alertas)){
+            if (empty($alertas)) {
                 // Verificar que la contraseña actual sea correcta
-                if(!password_verify($usuario->password_actual, $usuario->password)){
+                if (!password_verify($usuario->password_actual, $usuario->password)) {
                     Usuario::setAlerta('error', 'La contraseña actual es incorrecta');
                     $alertas = $usuario->getAlertas();
                 } else {
                     // Quitar propiedades que no se guardan
                     unset($usuario->password_actual);
                     unset($usuario->password_nuevo);
-                    
+
                     // Asignar la nueva contraseña
                     $usuario->password = $usuario->password_nuevo;
                     $usuario->hashPassword();
 
                     // Guardar los cambios
                     $resultado = $usuario->guardar();
-                    if($resultado) {
+                    if ($resultado) {
                         Usuario::setAlerta('exito', 'Contraseña cambiada correctamente');
                         $alertas = $usuario->getAlertas();
                     }
                 }
             }
-
         }
 
         $router->render('dashboard/cambiar_password', [
@@ -179,5 +242,4 @@ class DashboardController
             'alertas' => $alertas
         ]);
     }
-    
 }
